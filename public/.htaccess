@@ -1,0 +1,119 @@
+# REVIND Aesthetics: static Astro build on Hostinger (Apache / LiteSpeed).
+# Deployed to public_html with the rest of dist/. Every block is guarded with
+# <IfModule> so a missing module never causes a 500.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+DirectorySlash On
+ErrorDocument 404 /404.html
+
+# ---------------------------------------------------------------------------
+# Redirects
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. www -> apex (always on HTTPS).
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # 2. Force HTTPS (also honours a proxy/CDN that terminates TLS).
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # 3. Legacy URLs from the previous .html site.
+  #    The three journal articles moved under /blog/.
+  RewriteRule ^(comparing-hair-transplant-clinics-from-canada|brown-acne-marks-or-indented-scars|chemical-peel-before-punjab-wedding)(\.html|/)?$ /blog/$1/ [R=301,L,NC]
+  #    Explicit requests for .../index.html -> the directory URL. THE_REQUEST
+  #    is checked so DirectoryIndex's internal lookup never loops.
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+  #    foo.html -> /foo/ when the clean directory version exists.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.+)\.html$ /$1/ [R=301,L]
+
+  # 4. Trailing slash: /foo -> /foo/ for every built page directory.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.+)$ /$1/ [R=301,L]
+
+  # Flag long-lived assets for the cache headers below.
+  RewriteRule ^(_astro|fonts|images)/ - [E=LONG_CACHE:1]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# MIME types
+# ---------------------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType font/woff2 .woff2
+  AddType font/woff .woff
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+  AddCharset utf-8 .html .css .js .xml .txt .json .webmanifest .svg
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Compression (Brotli when available, otherwise gzip/deflate)
+# ---------------------------------------------------------------------------
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml application/xml application/rss+xml application/javascript text/javascript application/json application/ld+json application/manifest+json image/svg+xml font/ttf font/otf
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/rss+xml application/javascript text/javascript application/json application/ld+json application/manifest+json image/svg+xml font/ttf font/otf
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Caching
+# ---------------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 5 minutes"
+  ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/xml "access plus 1 hour"
+  ExpiresByType text/plain "access plus 1 hour"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # HTML: short cache, always revalidate so new deploys show quickly.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(xml|txt|webmanifest)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  # /_astro/ (content-hashed), /fonts/ and /images/: one year, immutable.
+  # Give a replaced image or font a new file name so browsers fetch it.
+  Header set Cache-Control "public, max-age=31536000, immutable" env=LONG_CACHE
+  Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_LONG_CACHE
+
+  # Security headers.
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Enable once HTTPS is confirmed working on the apex domain:
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+# Never serve dotfiles (other than this file being read by the server).
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>

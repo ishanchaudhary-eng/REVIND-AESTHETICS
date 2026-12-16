@@ -1,0 +1,102 @@
+---
+/**
+ * Blog index: `/blog/` (page 1) and `/blog/page/N/` (N >= 2), 9 posts per
+ * page, newest first, drafts excluded. Markup mirrors the source blog.html:
+ * `header.journal-intro`, `div.journal-stories` cards, page FAQ, the library
+ * link, TravelLine and VideoInvite.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import TravelLine from '../../components/TravelLine.astro';
+import VideoInvite from '../../components/VideoInvite.astro';
+import { assertPostSlugs, firstSentence, getPosts, imagePath, pathFor, type Post } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  // getStaticPaths runs isolated from the rest of the frontmatter.
+  const PER_PAGE = 9;
+  const posts = await getPosts();
+  assertPostSlugs(posts);
+  const pages = Math.max(1, Math.ceil(posts.length / PER_PAGE));
+  return Array.from({ length: pages }, (_, i) => ({
+    params: { page: i === 0 ? undefined : `page/${i + 1}` },
+    props: { posts: posts.slice(i * PER_PAGE, (i + 1) * PER_PAGE), current: i + 1, pages },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  posts: Post[];
+  current: number;
+  pages: number;
+}
+
+const { posts, current, pages } = Astro.props;
+
+const pageHref = (n: number) => (n <= 1 ? '/blog/' : `/blog/page/${n}/`);
+const path = pageHref(current);
+
+const cards = posts.map((p) => {
+  // Card image/excerpt come from the post's card fields, falling back to the
+  // hero image and the first sentence of the intro.
+  const cardSrc = imagePath(p.data.cardImage);
+  const image = cardSrc
+    ? { src: cardSrc, alt: p.data.cardAlt ?? '' }
+    : { src: imagePath(p.data.heroImage) ?? '', alt: p.data.heroAlt ?? '' };
+  const excerpt = p.data.cardExcerpt?.trim();
+  const category = p.data.category?.trim() || (p.data.kicker ?? '').split(' · ')[0];
+  return {
+    href: pathFor.post(p.id),
+    image,
+    category,
+    title: p.data.title,
+    summary: excerpt || firstSentence(p.data.intro),
+  };
+});
+
+const baseName = 'Aesthetics blog and patient journal';
+const schemaName = current > 1 ? `${baseName} (page ${current})` : baseName;
+const title = `${schemaName} | REVIND Aesthetics`;
+const description =
+  'Read patient articles on planning a hair transplant visit from Canada, recognising acne marks and timing skin treatments around a wedding.';
+
+const faqs = [
+  {
+    question: 'Which guides should I read before planning a treatment trip to Punjab?',
+    answer:
+      'For a transplant, start with the clinic comparison guide for visitors from Canada. For wedding skincare, read the peel timing guide before booking around your ceremonies. The acne marks guide explains why a flat mark and an indented scar can need different plans.',
+  },
+  {
+    question: 'Where can I find a guide to a specific procedure?',
+    answer:
+      'The treatment library organises individual procedures by concern. Journal articles look at decisions that can involve more than one option, such as understanding marks after acne or planning care around travel.',
+  },
+];
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: schemaName, path },
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  ogImage={cards[0]?.image.src || undefined}
+  ogType="website"
+  bodyClass="page-blog"
+  schemaType="CollectionPage"
+  schemaName={schemaName}
+  breadcrumbs={breadcrumbs}
+>
+<header class="journal-intro"><p class="kicker">Patient education · REVIND Aesthetics</p><h1>The <i>journal.</i></h1><p>For the decisions that happen before an appointment. Read about choosing a clinician, planning around a wedding and understanding what you see in the mirror.</p></header>
+<div class="journal-stories">{cards.map((c) => (
+<a class="journal-story" href={c.href}><figure><img src={c.image.src} alt={c.image.alt} loading="lazy"></figure>{c.category && <p class="kicker">{c.category}</p>}<h2>{c.title}</h2><p>{c.summary}</p></a>
+))}</div>
+{pages > 1 && (
+<nav class="route-links" aria-label="Journal pages">{current > 1 && <a class="folio-link" href={pageHref(current - 1)} rel="prev">Newer articles</a>}{current < pages && <a class="folio-link" href={pageHref(current + 1)} rel="next">Older articles</a>}</nav>
+)}
+<Faq items={faqs} variant="page" />
+<a class="folio-link" href="/treatments/">Browse the treatment library</a>
+<TravelLine />
+<VideoInvite />
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+/**
+ * Concern hub (treatment collection) page. Emits the source markup: hero
+ * `section.study`, `section.reading.collection-notes` (figure, notes heading,
+ * decision table, Markdoc notes), the 'Explore the options' index rows,
+ * TravelLine, page FAQ and VideoInvite.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Faq from '../components/Faq.astro';
+import TravelLine from '../components/TravelLine.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+import { imagePath } from '../lib/content';
+
+interface Props {
+  slug: string;
+  data: {
+    title: string;
+    description: string;
+    ogImage?: string;
+    kicker?: string;
+    intro: string;
+    heroImage: string;
+    heroAlt?: string;
+    notesHeading?: string;
+    notesImage?: string;
+    notesImageAlt?: string;
+    decisionRows?: { notice: string; prepare: string }[];
+    faqs?: { question: string; answer: string }[];
+  };
+  /** Rendered Markdoc notes shown after the decision table. */
+  notesHtml: string;
+  /** Treatments in this collection, already sorted. */
+  options: { title: string; href: string; teaser: string }[];
+  title: string;
+  schemaName: string;
+  path: string;
+}
+
+const { slug, data, notesHtml, options, title, schemaName, path } = Astro.props;
+
+const has = (s: string | null | undefined): s is string => typeof s === 'string' && s.trim() !== '';
+const heroSrc = imagePath(data.heroImage) ?? '';
+const ogImage = imagePath(data.ogImage) ?? heroSrc;
+const notesSrc = imagePath(data.notesImage);
+const kicker = has(data.kicker) ? data.kicker : 'Treatment collection · Mohali';
+const notesHeading = has(data.notesHeading) ? data.notesHeading : 'Where to begin';
+const rows = data.decisionRows ?? [];
+
+const trail = [
+  { label: 'Home', href: '/' },
+  { label: 'Treatment library', href: '/treatments/' },
+];
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Treatment library', path: '/treatments/' },
+  { name: schemaName, path },
+];
+---
+<BaseLayout
+  title={title}
+  description={data.description}
+  path={path}
+  ogImage={ogImage}
+  ogType="website"
+  bodyClass={`page-${slug}`}
+  schemaType="CollectionPage"
+  schemaName={schemaName}
+  breadcrumbs={breadcrumbs}
+>
+<section class="study"><div class="study-image photo-pair"><img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''}></div><div class="study-title"><Breadcrumb items={trail} /><p class="kicker">{kicker}</p><h1>{data.title}</h1><p>{data.intro}</p></div></section>
+<section class="reading collection-notes">{notesSrc && <figure><img src={notesSrc} alt={data.notesImageAlt ?? ''} loading="lazy"></figure>}<h2>{notesHeading}</h2>{rows.length > 0 && (
+<table class="decisions"><thead><tr><th>What you notice</th><th>How to prepare</th></tr></thead><tbody>{rows.map((r) => <tr><th scope="row">{r.notice}</th><td>{r.prepare}</td></tr>)}</tbody></table>
+)}<Fragment set:html={notesHtml} /></section>
+{options.length > 0 && (
+<section class="reading"><p class="kicker">Explore the options</p>{options.map((o) => (
+<a class="index-row" href={o.href}><h3>{o.title}</h3><p>{o.teaser}</p><span class="open-ring" aria-hidden="true">+</span></a>
+))}</section>
+)}
+<TravelLine />
+<Faq items={data.faqs ?? []} variant="page" />
+<VideoInvite />
+</BaseLayout>

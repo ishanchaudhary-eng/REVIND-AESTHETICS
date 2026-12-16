@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://revindaesthetics.com/sitemap-index.xml

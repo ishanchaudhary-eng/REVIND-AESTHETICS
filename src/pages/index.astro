@@ -1,16 +1,36 @@
 ---
----
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+import ConsultProcess from '../components/ConsultProcess.astro';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const faqs = [
+  {
+    "question": "Can I speak with REVIND if I am only comparing treatments?",
+    "answer": "Yes. Book a free video consultation and describe the concern you want to understand. You can discuss options, likely next steps and what an examination would clarify while you are still deciding where to seek care."
+  },
+  {
+    "question": "Where is REVIND Aesthetics?",
+    "answer": "The clinic is at SCO 26, First Floor, Pocket C, Sector 89, Mohali, Punjab, India. Call +91 76962 29939 for appointments with Dr. Navdeep Sandhu."
+  },
+  {
+    "question": "Where should I begin if I do not know the treatment name?",
+    "answer": "Start with the concern index. Each collection explains common reasons for assessment and links to guides that cover options, risks and questions to discuss at the clinic."
+  }
+];
+---
+<BaseLayout
+  title="Skin, hair and facial aesthetics consultations | REVIND Aesthetics"
+  description="Explore skin, hair restoration and facial aesthetics with REVIND. Compare treatment options and book a free video consultation with our team from wherever…"
+  path="/"
+  ogImage="/images/consultation-cover.webp"
+  ogType="website"
+  bodyClass="page-index"
+  schemaType="WebPage"
+  schemaName="Skin, hair and facial aesthetics consultations"
+>
+<section class="paper-cover"><img src="/images/consultation-cover.webp" class="cover-art" fetchpriority="high" alt="Illustrative private clinic interior with a travertine arch and sculptural consultation chair"><div class="cover-letter"><p class="kicker">REVIND Aesthetics</p><h1>A closer look<br>at <i>you.</i></h1><p>Skin, hair and facial aesthetics<br>with Dr. Navdeep Sandhu.</p><a class="video-cta" href="/contact/#video-consultation">Book a free video consultation</a></div></section><section class="concern-ribbon" aria-label="Browse by concern"><h2>Explore by <i>concern.</i></h2><div tabindex="0" aria-label="Scroll treatment collections"><a href="/hair-restoration/"><img src="/images/visit1.webp" alt="Crown assessment (illustrative photograph)" loading="lazy"><span>Hair restoration</span></a><a href="/laser-hair-reduction/"><img src="/images/care2.webp" alt="Preparation for forearm laser treatment (illustrative photograph)" loading="lazy"><span>Laser hair reduction</span></a><a href="/skin-quality-and-scars/"><img src="/images/skin2.webp" alt="Skin texture in detail (illustrative photograph)" loading="lazy"><span>Skin quality and scars</span></a><a href="/facial-aesthetics/"><img src="/images/face5.webp" alt="Jaw profile (illustrative photograph)" loading="lazy"><span>Facial aesthetics</span></a><a href="/body-care/"><img src="/images/skin7.webp" alt="Stretch marks in detail (illustrative photograph)" loading="lazy"><span>Body care</span></a><a href="/permanent-makeup/"><img src="/images/face1.webp" alt="Brow mapping (illustrative photograph)" loading="lazy"><span>Permanent makeup</span></a><a href="/clinical-consultations/"><img src="/images/rooms3.webp" alt="Examination room (illustrative photograph)" loading="lazy"><span>Clinical consultations</span></a></div></section><section class="letter"><div class="hand-study"><img src="/images/care6.webp" alt="Discussing facial concerns with a mirror (illustrative photograph)" loading="lazy"></div><div><p class="kicker">The consultation</p><h2>What have<br><i>you noticed?</i></h2><p>A widening part. A mark that catches the light. A change in the way your skin feels. Start with the detail you’ve noticed, and talk it through with Dr. Sandhu.</p><a class="folio-link" href="/about/">About REVIND and Dr. Sandhu</a></div></section><section class="overseas"><div><p class="kicker">International consultations</p><h2>Considering care<br><i>from abroad?</i></h2><p>Explore the same treatment guides wherever you live. Our Canada and Dubai guides explain how to compare providers, costs and follow-up across countries.</p><nav aria-label="Travel guides"><a class="folio-link" href="/canada-to-mohali/">From Canada</a><a class="folio-link" href="/dubai-to-mohali/">From Dubai</a><a class="folio-link" href="/wedding-skin-planning/">Coming for a wedding</a></nav></div><img src="/images/visit6.webp" alt="Packing before travel (illustrative photograph)" loading="lazy"></section><section class="home-journal"><p class="kicker">From the blog</p><h2>Patient journal</h2><div class="journal-stories"><a class="journal-story" href="/blog/comparing-hair-transplant-clinics-from-canada/"><figure><img src="/images/visit2.webp" alt="Hairline in detail (illustrative photograph)" loading="lazy"></figure><p class="kicker">Hair restoration</p><h2>Comparing hair transplant clinics from Canada: five details a quote leaves out</h2><p>If you live in Canada and are considering a hair transplant during a visit to Punjab, compare the surgeon, donor plan, infection-control arrangements, recovery window and support after you return.</p></a><a class="journal-story" href="/blog/brown-acne-marks-or-indented-scars/"><figure><img src="/images/skin1.webp" alt="Skin consultation with a mirror (illustrative photograph)" loading="lazy"></figure><p class="kicker">Skin health</p><h2>Brown acne marks or indented scars? Why the distinction changes your options</h2><p>After a spot heals, it can leave a change in colour, a change in the skin’s contour, or both.</p></a><a class="journal-story" href="/blog/chemical-peel-before-punjab-wedding/"><figure><img src="/images/visit7.webp" alt="Wedding makeup trial (illustrative photograph)" loading="lazy"></figure><p class="kicker">Wedding planning</p><h2>A peel before a Punjab wedding: plan around the first function</h2><p>Start with the first day you need to wear makeup, appear in photographs or attend an outdoor function.</p></a></div><a class="folio-link" href="/blog/">All journal articles</a></section>
+<Faq items={faqs} variant="page" />
+<ConsultProcess />
+<VideoInvite />
+</BaseLayout>

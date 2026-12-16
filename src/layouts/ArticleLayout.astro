@@ -1,0 +1,135 @@
+---
+/**
+ * Long-form article page (treatment guide, blog post or travel/cost guide).
+ * Emits the source markup: hero `section.study`, `.reading-meter`, `.reader`
+ * (aside TOC + article: procedure notes, H2 sections, FAQ), optional related
+ * `section.reading`, then TravelLine and VideoInvite.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Faq from '../components/Faq.astro';
+import TravelLine from '../components/TravelLine.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+import type { RenderedBody } from '../lib/markdoc';
+import { imagePath, normaliseHref, type LinkItem } from '../lib/content';
+
+interface Note {
+  heading: string;
+  body: string;
+  linkText?: string;
+  linkHref?: string;
+  cta?: boolean;
+}
+
+interface Props {
+  kind: 'treatment' | 'post' | 'guide';
+  slug: string;
+  /** Entry frontmatter (treatments, posts or guides). */
+  data: {
+    title: string;
+    description: string;
+    ogImage?: string;
+    kicker?: string;
+    intro: string;
+    heroImage: string;
+    heroAlt?: string;
+    faqs?: { question: string; answer: string }[];
+    practicalLabel?: string;
+    notesHeading?: string;
+    notes?: Note[];
+    category?: string;
+    publishedDate?: Date;
+    updatedDate?: Date | null;
+    author?: string;
+  };
+  body: RenderedBody;
+  /** Full <title>. */
+  title: string;
+  /** JSON-LD page name. */
+  schemaName: string;
+  /** Site path of this page. */
+  path: string;
+  /** Visible trail (source shows ancestors only, not the current page). */
+  trail: { label: string; href: string }[];
+  /** JSON-LD BreadcrumbList, Home first, current page last. */
+  breadcrumbs: { name: string; path: string }[];
+  /** Links after the article (posts and guides), already normalised by resolveRelated. */
+  related?: LinkItem[];
+  relatedKicker?: string;
+  /** Booking button under the hero intro (guides with `heroCta` set). */
+  heroCta?: boolean;
+}
+
+const { kind, slug, data, body, title, schemaName, path, trail, breadcrumbs, related = [], relatedKicker, heroCta = false } =
+  Astro.props;
+
+const has = (s: string | null | undefined): s is string => typeof s === 'string' && s.trim() !== '';
+
+const heroSrc = imagePath(data.heroImage) ?? '';
+const ogImage = imagePath(data.ogImage) ?? heroSrc;
+
+const kicker = has(data.kicker)
+  ? data.kicker
+  : kind === 'treatment'
+    ? 'Treatment guide'
+    : kind === 'post' && has(data.category)
+      ? `${data.category} · REVIND journal`
+      : '';
+
+const notes = kind === 'treatment' ? (data.notes ?? []) : [];
+const practicalLabel = has(data.practicalLabel) ? data.practicalLabel : 'Procedure, recovery and cost';
+const notesHeading = has(data.notesHeading) ? data.notesHeading : 'What to expect';
+const faqs = data.faqs ?? [];
+
+const toc = [
+  ...(notes.length ? [{ href: '#practical', label: practicalLabel }] : []),
+  ...body.toc,
+  ...(faqs.length ? [{ href: '#answers', label: 'Common questions' }] : []),
+];
+
+const schemaType = kind === 'treatment' ? 'MedicalWebPage' : 'WebPage';
+const article =
+  kind === 'post'
+    ? {
+        headline: data.title,
+        datePublished: data.publishedDate,
+        dateModified: data.updatedDate ?? undefined,
+        author: data.author,
+      }
+    : undefined;
+---
+<BaseLayout
+  title={title}
+  description={data.description}
+  path={path}
+  ogImage={ogImage}
+  ogType={kind === 'guide' ? 'website' : 'article'}
+  bodyClass={`page-${slug}`}
+  schemaType={schemaType}
+  schemaName={schemaName}
+  breadcrumbs={breadcrumbs}
+  article={article}
+>
+<section class="study"><div class="study-image photo-pair"><img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''}></div><div class="study-title"><Breadcrumb items={trail} />{kicker && <p class="kicker">{kicker}</p>}<h1>{data.title}</h1><p>{data.intro}</p>{heroCta && <a class="video-cta" href="/contact/#video-consultation">Book a free video consultation</a>}</div></section>
+<div class="reading-meter" aria-hidden="true"><span></span></div>
+<div class="reader">
+<aside><nav aria-label="On this page"><p class="kicker">In this guide</p>{toc.map((t) => <a href={t.href}>{t.label}</a>)}</nav></aside>
+<article>
+{notes.length > 0 && (
+<section id="practical" class="procedure-notes"><h2>{notesHeading}</h2>{notes.map((n) => (
+<Fragment><h3>{n.heading}</h3><p>{n.body}</p>{has(n.linkText) && has(n.linkHref) && <p><a href={normaliseHref(n.linkHref)}>{n.linkText}</a></p>}{n.cta && <a class="video-cta" href="/contact/#video-consultation">Book a free video consultation</a>}</Fragment>
+))}</section>
+)}
+{body.lead && <Fragment set:html={body.lead} />}
+{body.sections.map((s) => (s.photo
+  ? <section id={s.id} class="photo-chapter" set:html={s.html} />
+  : <section id={s.id} set:html={s.html} />))}
+<Faq items={faqs} variant="article" />
+</article>
+</div>
+{kind !== 'treatment' && related.length > 0 && (
+<section class="reading"><p class="kicker">{relatedKicker ?? (kind === 'post' ? 'Related patient guides' : 'Plan around your treatment')}</p><div class="route-links">{related.map((r) => <a class="folio-link" href={r.href}>{r.label}</a>)}</div></section>
+)}
+<TravelLine />
+<VideoInvite />
+</BaseLayout>

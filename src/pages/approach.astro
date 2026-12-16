@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConsultProcess from '../components/ConsultProcess.astro';
+import Faq from '../components/Faq.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+
+const title = "Dr. Navdeep Sandhu and the consultation at REVIND Mohali | REVIND Aesthetics";
+const description = "Learn how to prepare for an appointment with Dr. Navdeep Sandhu in Sector 89, Mohali, from the first assessment to consent, costs and follow-up.";
+const breadcrumbs = [{"name":"Home","path":"/"},{"name":"Dr. Navdeep Sandhu and the consultation at REVIND Mohali","path":"/approach/"}];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/approach/"
+  ogImage="/images/visit9.webp"
+  ogType="website"
+  bodyClass="page-approach"
+  schemaType="WebPage"
+  schemaName="Dr. Navdeep Sandhu and the consultation at REVIND Mohali"
+  breadcrumbs={breadcrumbs}
+  person
+>
+<section class="journey-intro"><div><p class="kicker">The clinic · Mohali</p><h1>The first<br><i>conversation.</i></h1><p>Meet with Dr. Navdeep Sandhu to discuss what you’ve noticed, what you’d like to preserve and the options worth considering.</p></div><img src="/images/visit9.webp" alt="Reading appointment paperwork (illustrative photograph)" loading="lazy"></section>
+<section class="notebook"><aside><img src="/images/rooms6.webp" alt="Supplies trolley (illustrative photograph)" loading="lazy"><p class="kicker">At your appointment</p><h2>Space for<br><i>questions.</i></h2></aside><div><ul><li>Describe the change in your own words. Earlier photographs can help explain what you have noticed.</li><li>Ask who would carry out the procedure and which alternatives are available.</li><li>Discuss recovery, costs and follow-up before deciding whether to proceed.</li></ul><a class="folio-link" href="/contact/">Arrange your consultation</a></div></section>
+<section class="reading"><h2>What to bring to the clinic</h2><p>A list of medicines, allergies, previous procedures and the names of products or devices used can help the clinician put your concern in context. For hair loss, older photographs can show how the pattern changed. For skin reactions, note the product, timing and whether marks persisted. Bring records directly to the appointment.</p><h3>Before choosing a procedure</h3><p>Ask who would perform each part, what qualifications are relevant, which alternatives exist and how complications would be managed. Request the name of any proposed injectable, laser or peel and the written aftercare for that specific plan. If you are returning abroad, agree how follow-up will work before proceeding.</p><div class="route-links"><a class="folio-link" href="/costs/">Cost questions</a><a class="folio-link" href="/contact/">Clinic directions</a><a class="folio-link" href="/editorial-policy/">Editorial policy</a></div></section>
+<Faq variant="page" items={[{"question":"Can I have a consultation without agreeing to a procedure that day?","answer":"Use the visit to ask for the diagnosis, alternatives, expected recovery and a written estimate. Ask how long the estimate is valid so you can consider the plan after your appointment."},{"question":"Who can I book a consultation with?","answer":"Call the Mohali clinic on +91 76962 29939 to check availability with Dr. Navdeep Sandhu. Ask who would carry out the proposed procedure and how aftercare would be arranged."},{"question":"What if I have had treatment elsewhere?","answer":"Bring the treatment date and area, product or device name if known, and any records of previous reactions. That information helps the clinician assess your concern."}]} />
+<ConsultProcess />
+<VideoInvite />
+</BaseLayout>

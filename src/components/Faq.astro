@@ -1,0 +1,26 @@
+---
+/**
+ * Question-and-answer list (exact source markup).
+ * - variant 'article': <section id="answers"> inside the reader article; every
+ *   <details> carries class="answer-pair", the first is open.
+ * - variant 'page': <section class="page-answers"> with a wrapper <div>; only
+ *   the first <details> carries class="answer-pair" (and is open).
+ */
+interface Props {
+  items: { question: string; answer: string }[];
+  variant: 'article' | 'page';
+  heading?: string;
+}
+
+const { items, variant, heading } = Astro.props;
+const title = heading ?? (variant === 'article' ? 'Common questions' : 'Patient questions');
+---
+{items.length > 0 && (variant === 'article' ? (
+<section id="answers"><h2>{title}</h2>{items.map((item, index) => index === 0
+  ? <details class="answer-pair" open><summary>{item.question}</summary><p>{item.answer}</p></details>
+  : <details class="answer-pair"><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>
+) : (
+<section class="page-answers"><h2>{title}</h2><div>{items.map((item, index) => index === 0
+  ? <details class="answer-pair" open><summary>{item.question}</summary><p>{item.answer}</p></details>
+  : <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}</div></section>
+))}

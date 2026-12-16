@@ -1,0 +1,117 @@
+---
+/**
+ * Top-level dynamic route: treatments, treatment collections and guides all
+ * live at `/<slug>/`. The build fails on duplicate slugs or collisions with
+ * the static pages (see getTopLevelEntries).
+ */
+import type { GetStaticPaths } from 'astro';
+import type { ComponentProps } from 'astro/types';
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import CollectionLayout from '../layouts/CollectionLayout.astro';
+import { renderBody, renderPlain } from '../lib/markdoc';
+import {
+  collectionTitles,
+  getCollections,
+  getTopLevelEntries,
+  getTreatments,
+  normaliseHref,
+  pathFor,
+  postTitles,
+  resolveRelated,
+  treatmentTitles,
+  truncateTeaser,
+  type TopLevel,
+} from '../lib/content';
+
+export const getStaticPaths = (async () => {
+  const entries = await getTopLevelEntries();
+  return entries.map((item) => ({ params: { slug: item.entry.id }, props: { item } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  item: TopLevel;
+}
+
+const { item } = Astro.props;
+const slug = item.entry.id;
+const path = `/${slug}/`;
+const has = (s: string | null | undefined): s is string => typeof s === 'string' && s.trim() !== '';
+
+let view:
+  | { type: 'collection'; props: ComponentProps<typeof CollectionLayout> }
+  | { type: 'article'; props: ComponentProps<typeof ArticleLayout> };
+
+if (item.kind === 'collection') {
+  const data = item.entry.data;
+  const { title, name } = collectionTitles(item.entry);
+  const options = (await getTreatments())
+    .filter((t) => t.data.collection === slug)
+    .sort(
+      (a, b) =>
+        (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER) ||
+        a.data.title.localeCompare(b.data.title),
+    )
+    .map((t) => ({
+      title: t.data.title,
+      href: pathFor.treatment(t.id),
+      teaser: has(t.data.teaser) ? t.data.teaser.trim() : truncateTeaser(t.data.intro),
+    }));
+  view = {
+    type: 'collection',
+    props: { slug, data, notesHtml: renderPlain(item.entry.body), options, title, schemaName: name, path },
+  };
+} else if (item.kind === 'treatment') {
+  const data = item.entry.data;
+  const { title, name } = treatmentTitles(item.entry);
+  const parent = has(data.collection) ? (await getCollections()).find((c) => c.id === data.collection) : undefined;
+  if (has(data.collection) && !parent) {
+    console.warn(`[routes] treatment "${slug}" references unknown collection "${data.collection}"`);
+  }
+  const trail = [
+    { label: 'Home', href: '/' },
+    { label: 'Treatments', href: '/treatments/' },
+    ...(parent ? [{ label: parent.data.title, href: pathFor.collection(parent.id) }] : []),
+  ];
+  view = {
+    type: 'article',
+    props: {
+      kind: 'treatment',
+      slug,
+      data,
+      body: renderBody(item.entry.body),
+      title,
+      schemaName: name,
+      path,
+      trail,
+      breadcrumbs: [...trail.map((t) => ({ name: t.label, path: t.href })), { name, path }],
+    },
+  };
+} else {
+  const data = item.entry.data;
+  const { title, name } = postTitles(item.entry);
+  const trail = [
+    { label: 'Home', href: '/' },
+    ...(has(data.parentLabel) && has(data.parentHref)
+      ? [{ label: data.parentLabel, href: normaliseHref(data.parentHref) }]
+      : []),
+  ];
+  view = {
+    type: 'article',
+    props: {
+      kind: 'guide',
+      slug,
+      data,
+      body: renderBody(item.entry.body),
+      title,
+      schemaName: name,
+      path,
+      trail,
+      breadcrumbs: [...trail.map((t) => ({ name: t.label, path: t.href })), { name, path }],
+      related: await resolveRelated(data.related),
+      relatedKicker: 'Plan around your treatment',
+      heroCta: data.heroCta,
+    },
+  };
+}
+---
+{view.type === 'collection' ? <CollectionLayout {...view.props} /> : <ArticleLayout {...view.props} />}

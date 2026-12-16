@@ -1,0 +1,119 @@
+---
+/**
+ * Site-wide schema.org @graph. Mirrors the source pages' graph (WebSite,
+ * MedicalClinic, page node, BreadcrumbList, optional Person and BlogPosting)
+ * with every URL absolute on the production domain.
+ */
+import { SITE, absUrl } from '../data/site';
+
+export type SchemaType = 'WebPage' | 'MedicalWebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
+
+interface Props {
+  path: string;
+  name: string;
+  description: string;
+  schemaType: SchemaType;
+  ogImage: string;
+  breadcrumbs?: { name: string; path: string }[];
+  article?: { headline: string; datePublished?: Date; dateModified?: Date; author?: string };
+  person?: boolean;
+}
+
+const { path, name, description, schemaType, ogImage, breadcrumbs, article, person = false } = Astro.props;
+
+const home = absUrl('/');
+const siteId = `${home}#site`;
+const clinicId = `${home}#clinic`;
+const doctorId = `${home}#doctor`;
+const url = absUrl(path);
+const pageId = `${url}#page`;
+const breadcrumbId = `${url}#breadcrumb`;
+const articleId = `${url}#article`;
+
+/** Date-only ISO string for calendar dates (UTC midnight), full ISO otherwise. */
+const isoDate = (d: Date) => {
+  const iso = d.toISOString();
+  return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso;
+};
+
+const hasBreadcrumb = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
+const authorName = article?.author?.trim();
+const authorIsDoctor = authorName === SITE.doctor.name;
+const includeDoctor = person || (article !== undefined && authorIsDoctor);
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': siteId,
+    url: home,
+    name: SITE.name,
+    inLanguage: SITE.locale,
+    publisher: { '@id': clinicId },
+  },
+  {
+    '@type': 'MedicalClinic',
+    '@id': clinicId,
+    name: SITE.name,
+    url: home,
+    logo: absUrl('/favicon-512.png'),
+    telephone: SITE.phone,
+    address: { '@type': 'PostalAddress', ...SITE.address },
+  },
+  {
+    '@type': schemaType,
+    '@id': pageId,
+    url,
+    name,
+    description,
+    inLanguage: SITE.locale,
+    isPartOf: { '@id': siteId },
+    ...(hasBreadcrumb ? { breadcrumb: { '@id': breadcrumbId } } : {}),
+  },
+];
+
+if (hasBreadcrumb) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
+    itemListElement: breadcrumbs!.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: absUrl(crumb.path),
+    })),
+  });
+}
+
+if (includeDoctor) {
+  graph.push({
+    '@type': 'Person',
+    '@id': doctorId,
+    name: SITE.doctor.name,
+    workLocation: { '@id': clinicId },
+  });
+}
+
+if (article) {
+  const published = article.datePublished;
+  const modified = article.dateModified ?? article.datePublished;
+  graph.push({
+    '@type': 'BlogPosting',
+    '@id': articleId,
+    headline: article.headline,
+    description,
+    mainEntityOfPage: { '@id': pageId },
+    publisher: { '@id': clinicId },
+    image: absUrl(ogImage),
+    inLanguage: SITE.locale,
+    ...(published ? { datePublished: isoDate(published) } : {}),
+    ...(modified ? { dateModified: isoDate(modified) } : {}),
+    ...(authorName
+      ? { author: authorIsDoctor ? { '@id': doctorId } : { '@type': 'Person', name: authorName } }
+      : {}),
+  });
+}
+
+// Escape "<" so no string value can close the script element.
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" set:html={json} />

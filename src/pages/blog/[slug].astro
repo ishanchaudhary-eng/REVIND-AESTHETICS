@@ -1,0 +1,41 @@
+---
+/** Single blog post at `/blog/<slug>/` (drafts excluded). */
+import type { GetStaticPaths } from 'astro';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { renderBody } from '../../lib/markdoc';
+import { assertPostSlugs, getPosts, pathFor, postTitles, resolveRelated, type Post } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  assertPostSlugs(posts);
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Post;
+}
+
+const { entry } = Astro.props;
+const slug = entry.id;
+const path = pathFor.post(slug);
+const { title, name } = postTitles(entry);
+const trail = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog/' },
+];
+const breadcrumbs = [...trail.map((t) => ({ name: t.label, path: t.href })), { name, path }];
+const related = await resolveRelated(entry.data.related);
+---
+<ArticleLayout
+  kind="post"
+  slug={slug}
+  data={entry.data}
+  body={renderBody(entry.body)}
+  title={title}
+  schemaName={name}
+  path={path}
+  trail={trail}
+  breadcrumbs={breadcrumbs}
+  related={related}
+  relatedKicker="Related patient guides"
+/>

@@ -1,0 +1,93 @@
+---
+/**
+ * Page shell shared by every route: head metadata + JSON-LD, the original four
+ * stylesheets, masthead, <main>, preview note, colophon and the two scripts.
+ * Pages pass the CONTENT of <main> in the default slot.
+ */
+import Seo from '../components/Seo.astro';
+import JsonLd, { type SchemaType } from '../components/JsonLd.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { SITE } from '../data/site';
+
+// Original stylesheets, in the source order.
+import '../styles/site.css';
+import '../styles/design.css';
+import '../styles/publication.css';
+import '../styles/atelier.css';
+
+interface Props {
+  /** Full <title> text; nothing is appended. */
+  title: string;
+  description: string;
+  /** Site path with trailing slash, e.g. '/scalp-hair-transplant/' or '/'. */
+  path: string;
+  /** Site path of the share image (defaults to SITE.defaultOgImage). */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  bodyClass?: string;
+  schemaType?: SchemaType;
+  /** JSON-LD page node name (defaults to title). */
+  schemaName?: string;
+  /** Full trail including Home first; omit for no BreadcrumbList. */
+  breadcrumbs?: { name: string; path: string }[];
+  /** Adds a BlogPosting node. */
+  article?: { headline: string; datePublished?: Date; dateModified?: Date; author?: string };
+  /** Adds the Dr. Navdeep Sandhu Person node. */
+  person?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = SITE.defaultOgImage,
+  ogType = 'website',
+  bodyClass,
+  schemaType = 'WebPage',
+  schemaName,
+  breadcrumbs,
+  article,
+  person = false,
+  noindex = false,
+} = Astro.props;
+---
+<!doctype html>
+<html lang={SITE.locale}>
+<head>
+<Seo
+  title={title}
+  description={description}
+  path={path}
+  ogImage={ogImage}
+  ogType={ogType}
+  noindex={noindex}
+  publishedTime={article?.datePublished}
+  modifiedTime={article?.dateModified}
+/>
+<JsonLd
+  path={path}
+  name={schemaName ?? title}
+  description={description}
+  schemaType={schemaType}
+  ogImage={ogImage}
+  breadcrumbs={breadcrumbs}
+  article={article}
+  person={person}
+/>
+<script>
+  // Bundled as one deferred module; import order keeps motion.js before site.js.
+  import '../scripts/motion.js';
+  import '../scripts/site.js';
+</script>
+</head>
+<body class={bodyClass}>
+<a class="skip" href="#main">Skip to content</a>
+<Header />
+<main id="main"><slot /></main>
+<Disclaimer />
+<Footer />
+</body>
+</html>

@@ -1,0 +1,62 @@
+# Build the static Astro site and upload dist/ to Hostinger over FTP.
+#
+# One-time setup (GitHub repo > Settings > Secrets and variables > Actions):
+#   Secrets (required):
+#     FTP_SERVER     e.g. ftp.revindaesthetics.com or the IP shown in hPanel > Files > FTP Accounts
+#     FTP_USERNAME   the FTP account user name from hPanel
+#     FTP_PASSWORD   the FTP account password
+#   Secret or variable (optional):
+#     FTP_SERVER_DIR remote folder to upload into, ending with "/". Defaults to
+#                    "public_html/". Use "./" if the FTP account already opens
+#                    inside public_html.
+#   Variable (optional):
+#     FTP_PROTOCOL   "ftp" (default) or "ftps" if your plan supports explicit TLS.
+#
+# Deploys are incremental: the action keeps .ftp-deploy-sync-state.json on the
+# server and only uploads changed files.
+
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # package.json engines requires >=22.23.4; take the newest Node 22 LTS.
+          node-version: '22'
+          check-latest: true
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload dist/ to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || vars.FTP_SERVER_DIR || 'public_html/' }}

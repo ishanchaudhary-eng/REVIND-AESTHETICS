@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import TravelLine from '../components/TravelLine.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+
+const title = "About REVIND Aesthetics and Dr. Navdeep Sandhu in Mohali | REVIND Aesthetics";
+const description = "Meet REVIND Aesthetics in Sector 89, Mohali. Explore the clinic’s consultation scope, what to ask the treating doctor and how to plan a first visit.";
+const breadcrumbs = [{"name":"Home","path":"/"},{"name":"About REVIND Aesthetics and Dr. Navdeep Sandhu in Mohali","path":"/about/"}];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/about/"
+  ogImage="/images/rooms1.webp"
+  ogType="website"
+  bodyClass="page-about"
+  schemaType="AboutPage"
+  schemaName="About REVIND Aesthetics and Dr. Navdeep Sandhu in Mohali"
+  breadcrumbs={breadcrumbs}
+  person
+>
+<header class="about-intro"><div><p class="kicker">About REVIND · Sector 89, Mohali</p><h1>About <i>REVIND.</i></h1><p>REVIND Aesthetics is a skin, hair and facial aesthetics clinic in Mohali, Punjab. Patients can book a consultation with Dr. Navdeep Sandhu at the Sector 89 clinic.</p></div><img src="/images/rooms1.webp" alt="Reception desk (illustrative photograph)"></header>
+<section class="about-note"><div class="about-study"><img src="/images/care6.webp" alt="Discussing facial concerns with a mirror (illustrative photograph)" loading="lazy"><p class="kicker">The consultation</p></div><div><h2>The doctor and your consultation</h2><p>A useful first appointment starts with a specific concern. For a changing hairline, older photographs help show the pattern. For a mark left by acne, the first distinction is whether it is a change in colour or a change in texture. For a facial injectable, the discussion starts with the expression or feature you want to preserve.</p><p>Bring the names of previous products or procedures, any reactions and the dates of upcoming travel. Ask Dr. Sandhu which alternatives are appropriate and who would carry out each part of the proposed treatment.</p><a class="folio-link" href="/approach/">Prepare for a first consultation</a></div></section>
+<section class="about-note"><p class="kicker">Treatment scope</p><div><h2>What the clinic assesses</h2><p>Consultations span scalp and facial hair restoration, laser hair reduction, skin texture and pigment, facial aesthetics, body concerns, permanent makeup and selected minor skin procedures. An assessment determines which options, if any, fit the individual.</p><a class="folio-link" href="/treatments/">Explore the treatment library</a></div></section>
+<section class="about-note"><p class="kicker">International patients</p><div><h2>Choosing care from abroad</h2><p>Before committing to a procedure, ask about the treating clinician’s qualifications and experience with your concern, how instruments are sterilised or single-use items handled, who supervises the procedure, and whom to contact if a problem develops after you leave India. Confirm those details directly for the procedure you are considering.</p><a class="folio-link" href="/international/">Plan a visit from Canada or Dubai</a></div></section>
+<Faq variant="page" items={[{"question":"Who will actually perform my treatment at REVIND?","answer":"Dr. Navdeep Sandhu is the named doctor at REVIND. When enquiring, request the name, role and qualifications of the person performing your particular procedure and who will handle follow-up."},{"question":"Where can I see Dr. Navdeep Sandhu in Mohali?","answer":"Call +91 76962 29939 to confirm an appointment at SCO 26, First Floor, Pocket C, Sector 89, Mohali, Punjab, India."},{"question":"How do I verify the clinician before travelling for a procedure?","answer":"Request the full name and registration details of the clinician who will perform your procedure. Confirm the plan, follow-up arrangements and what is included in the written estimate before you pay or book flights."}]} />
+<TravelLine />
+<VideoInvite />
+</BaseLayout>

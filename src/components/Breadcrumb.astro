@@ -1,0 +1,9 @@
+---
+/** Visible breadcrumb trail (exact source markup). */
+interface Props {
+  items: { label: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+<nav class="trail" aria-label="Breadcrumb">{items.map((item) => <a class="folio-link" href={item.href}>{item.label}</a>)}</nav>

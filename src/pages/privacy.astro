@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Faq from '../components/Faq.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+
+const title = "Website privacy and patient enquiries | REVIND Aesthetics";
+const description = "This website displays patient education and clinic contact information. Searches and treatment filters run in your browser. The site does not collect…";
+const breadcrumbs = [{"name":"Home","path":"/"},{"name":"Website privacy and patient enquiries","path":"/privacy/"}];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/privacy/"
+  ogImage="/images/rooms8.webp"
+  ogType="website"
+  bodyClass="page-privacy"
+  schemaType="WebPage"
+  schemaName="Website privacy and patient enquiries"
+  breadcrumbs={breadcrumbs}
+>
+<section class="study"><div class="study-image"><img src="/images/rooms8.webp" alt="Handwashing station (illustrative photograph)" loading="lazy"></div><div class="study-title"><Breadcrumb items={[{ label: 'Home', href: '/' }]} /><p class="kicker">Website information</p><h1>Website privacy</h1><p>This website displays patient education and clinic contact information. Searches and treatment filters run in your browser. The site does not collect patient histories through an enquiry form or accept medical photographs.</p></div></section>
+<section class="reading"><h2>Calling and directions</h2><p>The telephone link opens your calling application. The map link opens Google Maps, which processes requests under its own terms. The hosting provider may handle technical connection data when serving pages. Ask the clinic how it handles medical records before sharing sensitive information.</p></section>
+<Faq variant="page" items={[{"question":"Can I send my medical photographs through this website?","answer":"The website has no medical-photo upload. Call the clinic before sharing records and ask which channel to use, who can see the files and how long the clinic keeps them."},{"question":"Can I upload medical photographs here?","answer":"The website has no photograph upload or medical enquiry form. Ask the clinic directly how photographs and records are handled before sharing them."}]} />
+<VideoInvite />
+</BaseLayout>

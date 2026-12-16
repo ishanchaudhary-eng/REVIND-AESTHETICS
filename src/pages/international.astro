@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConsultProcess from '../components/ConsultProcess.astro';
+import Faq from '../components/Faq.astro';
+import TravelLine from '../components/TravelLine.astro';
+import VideoInvite from '../components/VideoInvite.astro';
+
+const title = "International patients from Canada and Dubai visiting Mohali | REVIND Aesthetics";
+const description = "Plan an aesthetic consultation in Punjab, compare complete costs and arrange follow-up around flights and wedding dates.";
+const breadcrumbs = [{"name":"Home","path":"/"},{"name":"International patients from Canada and Dubai visiting Mohali","path":"/international/"}];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/international/"
+  ogImage="/images/visit6.webp"
+  ogType="website"
+  bodyClass="page-international"
+  schemaType="WebPage"
+  schemaName="International patients from Canada and Dubai visiting Mohali"
+  breadcrumbs={breadcrumbs}
+>
+<section class="journey-intro"><div><p class="kicker">International patients</p><h1>Explore care<br><i>from anywhere.</i></h1><p>You can start with a question about skin, hair or facial aesthetics from your own home. A free video consultation can help you decide whether an in-person assessment at our clinic in India is worth considering.</p></div><img src="/images/visit6.webp" alt="Packing before travel (illustrative photograph)" loading="lazy"></section>
+<section class="notebook"><aside><p class="kicker">If you decide to visit</p><h2>Planning<br><i>your stay.</i></h2></aside><div class="itinerary"><details open=""><summary>Canada</summary><p>Share your Canadian city, your local time zone and the dates you’ll be in Punjab. Ask the clinic to confirm your appointment in both local times.</p></details><details><summary>Dubai</summary><p>Share your flight dates and the length of your stay. Ask what can be assessed during this trip and whether a second visit may be needed.</p></details><details><summary>Wedding visit</summary><p>Bring the dates for your first function, makeup trial and return flight. Ask whether any treatment fits the available time, including recovery and review.</p></details></div></section>
+<section class="reading"><p class="kicker">Before you travel</p><article class="index-row"><h3>Before booking</h3><p>Ask about appointment availability, the assessment and costs in Indian rupees before committing to flights.</p></article><article class="index-row"><h3>At the clinic</h3><p>Discuss suitability, alternatives and time for a review with the treating clinician.</p></article><article class="index-row"><h3>Before flying home</h3><p>Ask for written aftercare, warning signs, contact details and advice on the timing of your return journey.</p></article><a class="folio-link" href="/contact/">Contact the Mohali clinic</a></section>
+<section class="reading"><p class="kicker">Choose a planning guide</p><a class="index-row" href="/canada-to-mohali/"><h3>Aesthetic consultations for NRIs in Canada</h3><p>If you live in Canada and are comparing treatment options, a free video consultation with REVIND is a place to start. Bring your main concern and any…</p><span class="open-ring" aria-hidden="true">+</span></a><a class="index-row" href="/dubai-to-mohali/"><h3>Aesthetic consultations for NRIs in Dubai</h3><p>If you live in Dubai and are comparing treatment options, a free video consultation with REVIND is a place to start. Bring your main concern and any…</p><span class="open-ring" aria-hidden="true">+</span></a><a class="index-row" href="/wedding-skin-planning/"><h3>Skin and aesthetic consultations before a Punjab wedding</h3><p>Plan from the first event at which you want to wear makeup or be photographed. Bring the dates for the makeup trial, mehndi, ceremony, reception and journey…</p><span class="open-ring" aria-hidden="true">+</span></a></section>
+<TravelLine />
+<Faq variant="page" items={[{"question":"Which documents should I take home after cosmetic treatment in India?","answer":"Ask for a procedure summary, product or device details where relevant, written aftercare, review dates and the clinic’s contact number. Keep copies accessible to the clinician who may see you after your return."},{"question":"Can I plan a procedure around a short visit to Punjab?","answer":"Share your arrival, event and return dates before booking. An assessment may fit a short trip even when treatment or recovery requires longer."},{"question":"What should I take home after treatment?","answer":"Ask the treating clinician for written aftercare, follow-up arrangements, warning signs and contact details before you leave Mohali."}]} />
+<ConsultProcess />
+<VideoInvite />
+</BaseLayout>
