@@ -8,12 +8,15 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:admin": "cross-env ADMIN_BUILD=1 PUBLIC_KEYSTATIC_STORAGE=github astro build",
+    "start:admin": "node dist/server/entry.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/node": "^11.2.1",
     "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
@@ -24,11 +27,13 @@
     "@types/react-dom": "^19.3.0",
     "astro": "^7.5.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "cheerio": "^1.2.0",
+    "cross-env": "^10.1.0",
     "typescript": "^6.0.3"
   }
 }

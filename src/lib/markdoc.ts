@@ -1,5 +1,6 @@
 import Markdoc, { type Node } from '@markdoc/markdoc';
 import { rewriteHref } from './urls';
+import { withImageDimensions } from './imageSize';
 
 export interface BodySection {
   /** `section-N`, N counted from 1 across body H2s. */
@@ -58,7 +59,9 @@ const isH2 = (node: Node | undefined) => node?.type === 'heading' && node.attrib
 function renderNodes(nodes: Node[]): string {
   if (nodes.length === 0) return '';
   const html = Markdoc.renderers.html(Markdoc.transform(nodes));
-  return html.replace(/\b(href|src)="([^"]*)"/g, (_m, attr: string, url: string) => `${attr}="${esc(rewriteHref(url.replace(/&amp;/g, '&')))}"`);
+  return withImageDimensions(
+    html.replace(/\b(href|src)="([^"]*)"/g, (_m, attr: string, url: string) => `${attr}="${esc(rewriteHref(url.replace(/&amp;/g, '&')))}"`),
+  );
 }
 
 /**
@@ -95,7 +98,7 @@ export function renderBody(source: string | undefined): RenderedBody {
 
   const sections: BodySection[] = groups.map((g, idx) => {
     const id = `section-${idx + 1}`;
-    const img = g.photo ? `<img src="${esc(g.photo.src)}" alt="${esc(g.photo.alt)}" loading="lazy">` : '';
+    const img = g.photo ? withImageDimensions(`<img src="${esc(g.photo.src)}" alt="${esc(g.photo.alt)}" loading="lazy">`) : '';
     return { id, heading: nodeText(g.heading), html: img + renderNodes(g.nodes), photo: g.photo };
   });
 

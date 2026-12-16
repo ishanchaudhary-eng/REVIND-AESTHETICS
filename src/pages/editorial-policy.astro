@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Img from '../components/Img.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Faq from '../components/Faq.astro';
 import VideoInvite from '../components/VideoInvite.astro';
 
 const title = "How to use our patient guides | REVIND Aesthetics";
-const description = "The treatment library combines the clinic’s documented consultation scope with general patient education. The guides explain the decisions discussed during…";
+const description = "How REVIND patient guides are written. The treatment library combines the clinic’s documented consultation scope with general patient education.";
 const breadcrumbs = [{"name":"Home","path":"/"},{"name":"How to use our patient guides","path":"/editorial-policy/"}];
 ---
 
@@ -20,7 +21,7 @@ const breadcrumbs = [{"name":"Home","path":"/"},{"name":"How to use our patient 
   schemaName="How to use our patient guides"
   breadcrumbs={breadcrumbs}
 >
-<section class="study"><div class="study-image"><img src="/images/rooms7.webp" alt="Consultation desk (illustrative photograph)" loading="lazy"></div><div class="study-title"><Breadcrumb items={[{ label: 'Home', href: '/' }]} /><p class="kicker">Editorial information</p><h1>About our patient guides</h1><p>The treatment library combines the clinic’s documented consultation scope with general patient education. The guides explain the decisions discussed during assessment.</p></div></section>
+<section class="study"><div class="study-image"><Img src="/images/rooms7.webp" alt="Consultation desk (illustrative photograph)" loading="lazy" /></div><div class="study-title"><Breadcrumb items={[{ label: 'Home', href: '/' }]} /><p class="kicker">Editorial information</p><h1>About our patient guides</h1><p>The treatment library combines the clinic’s documented consultation scope with general patient education. The guides explain the decisions discussed during assessment.</p></div></section>
 <section class="reading"><h2>How to use a treatment guide</h2><p>Clinic service materials and recorded Q&amp;A inform the local service descriptions. General clinical information comes from public health agencies, professional societies and published research. Ask for the name of any product proposed for your care. Overseas regulatory guidance describes that jurisdiction and does not establish local product approval.</p><h3>Individual decisions and corrections</h3><p>A guide cannot assess your medical history or determine your suitability for treatment. The clinic confirms the proposed product, practitioner, risks, alternatives and aftercare at consultation. To flag an error or ask whether a service is currently available, call the Mohali clinic and identify the page and passage.</p><a class="folio-link" href="/contact/">Contact REVIND</a></section>
 <Faq variant="page" items={[{"question":"How do I tell a general recovery estimate from advice for my own appointment?","answer":"The linked patient resources explain typical experiences. Your written plan should identify the exact procedure, product or device, your personal risk factors, and the review arrangements agreed with the clinician."},{"question":"How can I check a clinical statement?","answer":"Bring your question to the consultation and ask how the information applies to your history and the proposed treatment."}]} />
 <VideoInvite />

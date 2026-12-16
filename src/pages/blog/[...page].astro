@@ -6,6 +6,7 @@
  * link, TravelLine and VideoInvite.
  */
 import type { GetStaticPaths } from 'astro';
+import Img from '../../components/Img.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Faq from '../../components/Faq.astro';
 import TravelLine from '../../components/TravelLine.astro';
@@ -90,7 +91,7 @@ const breadcrumbs = [
 >
 <header class="journal-intro"><p class="kicker">Patient education · REVIND Aesthetics</p><h1>The <i>journal.</i></h1><p>For the decisions that happen before an appointment. Read about choosing a clinician, planning around a wedding and understanding what you see in the mirror.</p></header>
 <div class="journal-stories">{cards.map((c) => (
-<a class="journal-story" href={c.href}><figure><img src={c.image.src} alt={c.image.alt} loading="lazy"></figure>{c.category && <p class="kicker">{c.category}</p>}<h2>{c.title}</h2><p>{c.summary}</p></a>
+<a class="journal-story" href={c.href}><figure><Img src={c.image.src} alt={c.image.alt} loading="lazy" /></figure>{c.category && <p class="kicker">{c.category}</p>}<h2>{c.title}</h2><p>{c.summary}</p></a>
 ))}</div>
 {pages > 1 && (
 <nav class="route-links" aria-label="Journal pages">{current > 1 && <a class="folio-link" href={pageHref(current - 1)} rel="prev">Newer articles</a>}{current < pages && <a class="folio-link" href={pageHref(current + 1)} rel="next">Older articles</a>}</nav>

@@ -6,6 +6,7 @@
  * `section.reading`, then TravelLine and VideoInvite.
  */
 import BaseLayout from './BaseLayout.astro';
+import Img from '../components/Img.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Faq from '../components/Faq.astro';
 import TravelLine from '../components/TravelLine.astro';
@@ -110,7 +111,7 @@ const article =
   breadcrumbs={breadcrumbs}
   article={article}
 >
-<section class="study"><div class="study-image photo-pair"><img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''}></div><div class="study-title"><Breadcrumb items={trail} />{kicker && <p class="kicker">{kicker}</p>}<h1>{data.title}</h1><p>{data.intro}</p>{heroCta && <a class="video-cta" href="/contact/#video-consultation">Book a free video consultation</a>}</div></section>
+<section class="study"><div class="study-image photo-pair"><Img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''} /></div><div class="study-title"><Breadcrumb items={trail} />{kicker && <p class="kicker">{kicker}</p>}<h1>{data.title}</h1><p>{data.intro}</p>{heroCta && <a class="video-cta" href="/contact/#video-consultation">Book a free video consultation</a>}</div></section>
 <div class="reading-meter" aria-hidden="true"><span></span></div>
 <div class="reader">
 <aside><nav aria-label="On this page"><p class="kicker">In this guide</p>{toc.map((t) => <a href={t.href}>{t.label}</a>)}</nav></aside>

@@ -1,4 +1,10 @@
-# Build the static Astro site and upload dist/ to Hostinger over FTP.
+# OPTIONAL, MANUAL ONLY: build the static Astro site and upload dist/ to
+# Hostinger over FTP.
+#
+# The default deploy is Hostinger's own Git deployment (hPanel pulls main and
+# runs npm run build on every push; see README "Public site deploy"). This
+# workflow is kept as a fallback and only runs when started by hand from the
+# Actions tab (Run workflow), so pushes never fail for missing FTP secrets.
 #
 # One-time setup (GitHub repo > Settings > Secrets and variables > Actions):
 #   Secrets (required):
@@ -15,11 +21,11 @@
 # Deploys are incremental: the action keeps .ftp-deploy-sync-state.json on the
 # server and only uploads changed files.
 
-name: Deploy to Hostinger
+name: Deploy to Hostinger over FTP (manual fallback)
 
 on:
-  push:
-    branches: [main]
+  # Manual only. Hostinger Git deploy is the default; do not add a push trigger
+  # unless the FTP secrets below are configured and Git deploy is switched off.
   workflow_dispatch:
 
 concurrency:

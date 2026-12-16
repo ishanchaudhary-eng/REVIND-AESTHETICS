@@ -6,6 +6,7 @@
  * TravelLine, page FAQ and VideoInvite.
  */
 import BaseLayout from './BaseLayout.astro';
+import Img from '../components/Img.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Faq from '../components/Faq.astro';
 import TravelLine from '../components/TravelLine.astro';
@@ -68,8 +69,8 @@ const breadcrumbs = [
   schemaName={schemaName}
   breadcrumbs={breadcrumbs}
 >
-<section class="study"><div class="study-image photo-pair"><img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''}></div><div class="study-title"><Breadcrumb items={trail} /><p class="kicker">{kicker}</p><h1>{data.title}</h1><p>{data.intro}</p></div></section>
-<section class="reading collection-notes">{notesSrc && <figure><img src={notesSrc} alt={data.notesImageAlt ?? ''} loading="lazy"></figure>}<h2>{notesHeading}</h2>{rows.length > 0 && (
+<section class="study"><div class="study-image photo-pair"><Img class="main-plate" src={heroSrc} alt={data.heroAlt ?? ''} /></div><div class="study-title"><Breadcrumb items={trail} /><p class="kicker">{kicker}</p><h1>{data.title}</h1><p>{data.intro}</p></div></section>
+<section class="reading collection-notes">{notesSrc && <figure><Img src={notesSrc} alt={data.notesImageAlt ?? ''} loading="lazy" /></figure>}<h2>{notesHeading}</h2>{rows.length > 0 && (
 <table class="decisions"><thead><tr><th>What you notice</th><th>How to prepare</th></tr></thead><tbody>{rows.map((r) => <tr><th scope="row">{r.notice}</th><td>{r.prepare}</td></tr>)}</tbody></table>
 )}<Fragment set:html={notesHtml} /></section>
 {options.length > 0 && (

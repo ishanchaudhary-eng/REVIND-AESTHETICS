@@ -51,8 +51,30 @@ const related = (label: string) =>
     { label, itemLabel: (p) => `${p.fields.label.value || '(no text)'} → ${p.fields.href.value || '?'}` },
   );
 
+/**
+ * Where Keystatic reads and saves content.
+ *
+ * - `local` (default, `npm run dev`): writes straight into src/content and
+ *   public/images on this computer; you commit and push yourself.
+ * - `github` (PUBLIC_KEYSTATIC_STORAGE=github, always set by `npm run build:admin`):
+ *   the editor app on admin.revindaesthetics.com. Editors sign in with GitHub
+ *   and every Save is a commit straight to `main`, which redeploys the public
+ *   site. Paths are the same (repo root = this folder), so image fields keep
+ *   uploading to public/images and resolving as /images/<file>.
+ *
+ * PUBLIC_* values are inlined at build time, so this must be set when building,
+ * not only when the server starts.
+ */
+const storage =
+  import.meta.env.PUBLIC_KEYSTATIC_STORAGE === 'github'
+    ? ({
+        kind: 'github',
+        repo: { owner: 'ishanchaudhary-eng', name: 'REVIND-AESTHETICS' },
+      } as const)
+    : ({ kind: 'local' } as const);
+
 export default config({
-  storage: { kind: 'local' },
+  storage,
   collections: {
     treatments: collection({
       label: 'Treatments',

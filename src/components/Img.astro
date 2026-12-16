@@ -1,0 +1,16 @@
+---
+/**
+ * Plain `<img>` that adds the file's intrinsic width/height (from
+ * `src/lib/imageSize.ts`) so the browser can reserve the box before the image
+ * loads. Explicit width/height props win. Renders no wrapper and no extra
+ * classes, so existing CSS applies exactly as to a hand-written `<img>`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { imageSize } from '../lib/imageSize';
+
+type Props = HTMLAttributes<'img'>;
+
+const { src, width, height, ...rest } = Astro.props;
+const size = width == null && height == null && typeof src === 'string' ? imageSize(src) : undefined;
+---
+<img src={src} {...rest} width={width ?? size?.width} height={height ?? size?.height} />

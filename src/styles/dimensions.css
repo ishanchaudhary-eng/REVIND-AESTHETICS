@@ -1,0 +1,9 @@
+/*
+ * Intrinsic width/height attributes are emitted on <img> (src/lib/imageSize.ts)
+ * so browsers reserve each image's aspect ratio before it loads. The height
+ * attribute would otherwise pin a fixed pixel height wherever the existing CSS
+ * sets only a width (with aspect-ratio or the natural ratio deciding height).
+ * Any rule that sets an explicit img height has a higher specificity and
+ * still wins; this only restores the pre-attribute `height:auto` default.
+ */
+img{height:auto}

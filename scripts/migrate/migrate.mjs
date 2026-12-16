@@ -1,3 +1,6 @@
+// NOTE: one-time migration. The .mdoc files are now hand-edited (meta descriptions were rewritten),
+// so re-running this script would overwrite edited content. Do not run it again.
+//
 // Content migration: REVIND static HTML -> Keystatic/Astro .mdoc entries.
 //
 // Usage (from the app folder):  node scripts/migrate/migrate.mjs
@@ -33,9 +36,9 @@ const POSTS = [
 // Source pages carry no publication date: placeholders, listed in REPORT.md.
 // Chosen so newest-first order equals the blog.html card order (comparing first).
 const POST_DATES = {
-  'comparing-hair-transplant-clinics-from-canada': '2026-01-29',
-  'brown-acne-marks-or-indented-scars': '2026-01-22',
-  'chemical-peel-before-punjab-wedding': '2026-01-15',
+  'comparing-hair-transplant-clinics-from-canada': '2026-12-03',
+  'brown-acne-marks-or-indented-scars': '2026-11-18',
+  'chemical-peel-before-punjab-wedding': '2026-11-05',
 };
 const GUIDES = ['costs', 'canada-to-mohali', 'dubai-to-mohali', 'wedding-skin-planning'];
 const NOT_COLLECTIONS = new Set(['blog', 'treatments']);
