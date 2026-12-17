@@ -41,3 +41,6 @@ $RECYCLE.BIN/
 # local caches
 .cache/
 .eslintcache
+
+# local to-do notes
+TODO-ADMIN-DEPLOY.md
