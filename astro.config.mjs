@@ -38,15 +38,8 @@ const comingSoonOnly = () => ({
     /** @param {{ dir: URL }} options */
     'astro:build:done': async ({ dir }) => {
       const out = fileURLToPath(dir);
-      // Files the coming-soon page loads; the fonts folder is kept whole.
-      const keep = new Set(['fonts', 'images', 'favicon.ico', 'favicon.svg', 'favicon.png',
-        'favicon-192.png', 'favicon-512.png', 'apple-touch-icon.png', 'site.webmanifest']);
-      for (const name of await readdir(out)) {
-        if (!keep.has(name)) await rm(join(out, name), { recursive: true, force: true });
-      }
-      for (const name of await readdir(join(out, 'images'))) {
-        if (name !== 'revind-signature.png') await rm(join(out, 'images', name), { recursive: true, force: true });
-      }
+      // The page is unbranded and self-contained: nothing from the site is kept.
+      for (const name of await readdir(out)) await rm(join(out, name), { recursive: true, force: true });
       await cp(fileURLToPath(new URL('./coming-soon/', import.meta.url)), out, { recursive: true });
     },
   },

@@ -1,6 +1,5 @@
-# REVIND Aesthetics: pre-launch coming-soon page.
-# Replaces public/.htaccess in dist/ while COMING_SOON is on in astro.config.mjs.
-# Only the page and its own assets are served; every other URL (old page links,
+# Pre-launch: replaces public/.htaccess in dist/ while COMING_SOON is on in
+# astro.config.mjs. Only the page is served; every other URL (old page links,
 # files left over from earlier deploys) gets a temporary 302 redirect to /.
 
 Options -Indexes -MultiViews
@@ -19,18 +18,15 @@ DirectoryIndex index.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-  # The page itself and the files it loads.
-  RewriteRule ^(index\.html|robots\.txt|site\.webmanifest|favicon[^/]*|apple-touch-icon\.png|fonts/[^/]+|images/revind-signature\.png)?$ - [L]
+  # The page itself.
+  RewriteRule ^(index\.html|robots\.txt)?$ - [L]
 
   # Everything else.
   RewriteRule ^ / [R=302,L]
 </IfModule>
 
 <IfModule mod_mime.c>
-  AddType font/woff .woff
-  AddType application/manifest+json .webmanifest
-  AddType image/svg+xml .svg
-  AddCharset utf-8 .html .txt .webmanifest .svg
+  AddCharset utf-8 .html .txt
 </IfModule>
 
 <IfModule mod_headers.c>
