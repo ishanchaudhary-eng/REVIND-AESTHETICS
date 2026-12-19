@@ -1,0 +1,52 @@
+# REVIND Aesthetics: pre-launch coming-soon page.
+# Replaces public/.htaccess in dist/ while COMING_SOON is on in astro.config.mjs.
+# Only the page and its own assets are served; every other URL (old page links,
+# files left over from earlier deploys) gets a temporary 302 redirect to /.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # www -> apex (always on HTTPS).
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # Force HTTPS (also honours a proxy/CDN that terminates TLS).
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # The page itself and the files it loads.
+  RewriteRule ^(index\.html|robots\.txt|site\.webmanifest|favicon[^/]*|apple-touch-icon\.png|fonts/[^/]+|images/revind-signature\.png)?$ - [L]
+
+  # Everything else.
+  RewriteRule ^ / [R=302,L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff .woff
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+  AddCharset utf-8 .html .txt .webmanifest .svg
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Short HTML cache so the full site shows quickly once it launches.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Never serve dotfiles.
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
